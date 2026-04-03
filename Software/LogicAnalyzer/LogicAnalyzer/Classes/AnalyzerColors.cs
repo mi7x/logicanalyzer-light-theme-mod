@@ -29,12 +29,12 @@ namespace LogicAnalyzer.Classes
             );
         }
 
-        public static Color UserLineColor = Colors.Cyan;
+        public static Color UserLineColor = Colors.DarkCyan;
 
         public static Color[] BgChannelColors = new Color[]    
         {
-            Color.FromRgb(36,36,36),
-            Color.FromRgb(28,28,28),
+            Color.FromRgb(245,245,245),
+            Color.FromRgb(232,232,232),
         };
 
         public static Color[] Palette = new Color[]
@@ -107,7 +107,7 @@ namespace LogicAnalyzer.Classes
 
         public static Color ErrorColor = Colors.Red;
 
-        public static Color TxtColor = Colors.White;
+        public static Color TxtColor = Colors.Black;
 
         public static Color GetColor(int Index)
         {

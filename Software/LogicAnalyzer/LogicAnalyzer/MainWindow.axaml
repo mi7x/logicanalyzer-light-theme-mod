@@ -7,9 +7,9 @@
         x:Class="LogicAnalyzer.MainWindow"
         Title="LogicAnalyzer 6.0"
         Icon="/Assets/Ico40.ico"
-        Background="#383838" MinWidth="800" MinHeight="600" Width="800" Height="600" WindowStartupLocation="CenterScreen">
+        MinWidth="800" MinHeight="600" Width="800" Height="600" WindowStartupLocation="CenterScreen">
   <DockPanel VerticalAlignment="Stretch">
-    <Menu DockPanel.Dock="Top" Background="#f0202020">
+    <Menu DockPanel.Dock="Top">
         <MenuItem Header="_File">
           <MenuItem Header="_New..." Name="mnuNew"/>
           <MenuItem Header="_Open..." Name="mnuOpen"/>
@@ -27,7 +27,7 @@
         <MenuItem Header="About LogicAnalyzer" Name="mnuAbout" />
       </MenuItem>
     </Menu>
-    <Grid DockPanel.Dock="Top" Height="48" ColumnDefinitions="*,*" Background="#80303030">
+    <Grid DockPanel.Dock="Top" Height="48" ColumnDefinitions="*,*" Background="#10000000">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Stretch" Grid.Column="0" Margin="10,0,0,0">
         <Button Name="btnRefresh">Refresh</Button>
         <ComboBox VerticalAlignment="Center" Margin="10,0,10,0" Name="ddPorts">
@@ -49,19 +49,19 @@
         <TextBlock Name="lblForget" IsVisible="false" VerticalAlignment="Center" FontFamily="avares://LogicAnalyzer/Assets/Fonts#Font Awesome 6 Free" Margin="10,0,0,0"></TextBlock>
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Stretch" Grid.Column="1" Margin="0,0,10,0">
-        <Button Name="btnRepeat" IsEnabled="False" Margin="10,0,10,0">Repeat last capture</Button>
-        <Button Name="btnCapture" IsEnabled="False">Capture</Button>
-        <Button Name="btnAbort" IsEnabled="False" Margin="10,0,0,0">Abort</Button>
+        <Button Name="btnRepeat" IsEnabled="False" Margin="10,0,10,0">Repeat last capture   F5</Button>
+        <Button Name="btnCapture" IsEnabled="False">Capture   F8</Button>
+        <Button Name="btnAbort" IsEnabled="False" Margin="10,0,0,0">Abort   Esc</Button>
       </StackPanel>
     </Grid>
-    <Grid DockPanel.Dock="Top" Height="32" ColumnDefinitions="150,10*,340" Background="#50808080">
+    <Grid DockPanel.Dock="Top" Height="32" ColumnDefinitions="150,10*,340" Background="#10000000">
       <Grid ColumnDefinitions="32,*">
         <TextBlock PointerPressed="Visibility_PointerPressed" Margin="5,0,0,0" VerticalAlignment="Center" FontFamily="avares://LogicAnalyzer/Assets/Fonts#Font Awesome 6 Free"></TextBlock>
-        <TextBlock Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" TextAlignment="Center" Foreground="LightGray">
+        <TextBlock Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" TextAlignment="Center">
           Channels
         </TextBlock>
       </Grid>
-      <controls:SampleMarker Grid.Column="1" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Foreground="White" Background="Transparent" Name="sampleMarker"></controls:SampleMarker>
+      <controls:SampleMarker Grid.Column="1" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Foreground="Black" Background="Transparent" Name="sampleMarker"></controls:SampleMarker>
     </Grid>
 
     
@@ -76,10 +76,10 @@
           <controls:SampleViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Name="sampleViewer" Grid.Column="1"></controls:SampleViewer>
         </Grid>
       </ScrollViewer>
-      <Grid Grid.Column="1" RowDefinitions="*,258" Background="#ff202020" Grid.RowSpan="2">
-        <controls:SigrokDecoderManager Name="sgManager" Background="#80383838" Margin="5"></controls:SigrokDecoderManager>
-        <StackPanel Margin="0" Grid.Row="1" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#ff202020">
-          <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,4*,*" HorizontalAlignment="Stretch" Margin="5,5,5,0" Background="#80383838">
+      <Grid Grid.Column="1" RowDefinitions="*,258" Background="#08000000" Grid.RowSpan="2">
+        <controls:SigrokDecoderManager Name="sgManager" Margin="5"></controls:SigrokDecoderManager>
+        <StackPanel Margin="0" Grid.Row="1" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+          <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,4*,*" HorizontalAlignment="Stretch" Margin="5,5,5,0" Background="#08000000">
             <TextBlock Grid.Row="1" Margin="10,5,0,0" Name="lblMinSamples">
               10
             </TextBlock>
@@ -93,7 +93,7 @@
               <Slider Margin="0,-10,0,0" TickFrequency="50" TickPlacement="BottomRight" Minimum="10" Maximum="10000" Value="200" Name="tkInScreen"></Slider>
             </Border>
           </Grid>
-          <StackPanel Margin="5,5,5,0" Background="#80383838">
+          <StackPanel Margin="5,5,5,0" Background="#08000000">
             <TextBlock Margin="5,2,5,2">
               Information
             </TextBlock>

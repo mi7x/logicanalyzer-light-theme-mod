@@ -72,7 +72,7 @@ namespace LogicAnalyzer.Controls
                 newChannelVisibility.Margin = new Thickness(5, 0, 0, 0);
                 newChannelVisibility.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
                 newChannelVisibility.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
-                newChannelVisibility.Foreground = GraphicObjectsCache.GetBrush(Colors.White);
+                newChannelVisibility.Foreground = GraphicObjectsCache.GetBrush(Colors.Black);
                 newChannelVisibility.Tag = channels[buc];
                 newChannelVisibility.PointerPressed += (o, e) =>
                 {

@@ -8,7 +8,7 @@
         Title="Signal compositor" Icon="/Assets/Ico40.ico"
         Width="640" Height="480" WindowStartupLocation="CenterOwner">
   <Panel VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-    <Menu VerticalAlignment="Top" Background="#f0202020">
+    <Menu VerticalAlignment="Top">
       <MenuItem Header="_File">
         <MenuItem Header="_New..." Name="mnuNew"/>
         <MenuItem Header="_Open..." Name="mnuOpen"/>
@@ -20,8 +20,6 @@
     
                          IsVisible="True"
                          FontFamily="Cascadia Code,Consolas,Menlo,Monospace"
-                         Foreground="#D4D4D4"
-                         Background="#ff202020"
                          HorizontalScrollBarVisibility="Auto"
                          VerticalScrollBarVisibility="Visible"
                          FontWeight="Light"
@@ -30,8 +28,8 @@
                          ShowLineNumbers="True"
                          Margin="0,32,0,32"
                          />
-    <Panel VerticalAlignment="Bottom" Height="32" Background="#f0202020" HorizontalAlignment="Stretch">
-      <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Height="32" Background="#f0202020" HorizontalAlignment="Right">
+    <Panel VerticalAlignment="Bottom" Height="32" HorizontalAlignment="Stretch">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Height="32" HorizontalAlignment="Right">
         <TextBlock VerticalAlignment="Center" Margin="10,0,0,0">Line:</TextBlock>
         <TextBlock VerticalAlignment="Center" Margin="5,0,0,0" Name="tbLine">0</TextBlock>
         <TextBlock VerticalAlignment="Center" Margin="10,0,0,0">Column:</TextBlock>

@@ -184,9 +184,9 @@ public partial class SigrokDecoderOptions : UserControl
                 txtSignal.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
 
                 if (signal.Required)
-                    txtSignal.Foreground = new SolidColorBrush(Colors.PaleVioletRed);
+                    txtSignal.Foreground = new SolidColorBrush(Colors.DarkRed);
                 else
-                    txtSignal.Foreground = new SolidColorBrush(Colors.LimeGreen);
+                    txtSignal.Foreground = new SolidColorBrush(Colors.DarkGreen);
 
                 ComboBox cbChannel = new ComboBox();
                 cbChannel.ItemsSource = Channels;

@@ -36,10 +36,10 @@ namespace LogicAnalyzer.Controls
         public SampleRegion[] Regions { get { return regions.ToArray(); } }
 
         //List<ProtocolAnalyzedChannel> analysisData = new List<ProtocolAnalyzedChannel>();
-        Color sampleLineColor = Color.FromRgb(60, 60, 60);
-        Color sampleDashColor = Color.FromArgb(60, 60, 60, 60);
-        Color triggerLineColor = Colors.White;
-        Color burstLineColor = Colors.Azure;
+        Color sampleLineColor = Color.FromRgb(200, 200, 200);
+        Color sampleDashColor = Color.FromArgb(60, 180, 180, 180);
+        Color triggerLineColor = Colors.Black;
+        Color burstLineColor = Colors.DarkBlue;
 
         public SampleViewer()
         {

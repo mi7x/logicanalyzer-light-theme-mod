@@ -7,7 +7,7 @@
         MaxWidth="450" MinWidth="450" Width="450"
         MinHeight="450" MaxHeight="450" Height="450"
         Title="Multidevice setup" Icon="/Assets/Ico40.ico"
-        Background="#383838" CanResize="False" WindowStartupLocation="CenterOwner">
+        CanResize="False" WindowStartupLocation="CenterOwner">
   <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="10" RowDefinitions="Auto,4*,*">
     <TextBlock Margin="10" VerticalAlignment="Top" HorizontalAlignment="Stretch" TextWrapping="Wrap">This assistant will help you identify each device in a multidevice setup.<LineBreak /><LineBreak />
     When you select a device from the list it will start blinking to help you identify it, then you must select its role in the multidevice.<LineBreak /><LineBreak />

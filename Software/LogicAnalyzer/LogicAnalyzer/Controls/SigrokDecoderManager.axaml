@@ -8,7 +8,7 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="LogicAnalyzer.Controls.SigrokDecoderManager">
   <Grid RowDefinitions="32,*,4,*">
-    <TextBox HorizontalAlignment="Stretch" VerticalAlignment="Stretch" TextAlignment="Left" Margin="5" Background="#30ffffff" Name="txtFilter" TextChanged="TxtFilter_TextChanged">
+    <TextBox HorizontalAlignment="Stretch" VerticalAlignment="Stretch" TextAlignment="Left" Margin="5" Name="txtFilter" TextChanged="TxtFilter_TextChanged">
       
       <TextBox.InnerLeftContent>
         <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontFamily="avares://LogicAnalyzer/Assets/Fonts#Font Awesome 6 Free"></TextBlock>
@@ -32,7 +32,7 @@
         </TreeDataTemplate>
         </TreeView.DataTemplates>
     </TreeView>
-    <GridSplitter ResizeDirection="Rows" Grid.Row="2" Background="#30ffffff"></GridSplitter>
+    <GridSplitter ResizeDirection="Rows" Grid.Row="2"></GridSplitter>
     <ScrollViewer Name="svDecoders" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Grid.Row="3">
       <StackPanel Name="pnlControls">
 

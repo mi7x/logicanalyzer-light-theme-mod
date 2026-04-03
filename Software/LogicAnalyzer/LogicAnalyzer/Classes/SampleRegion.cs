@@ -21,7 +21,7 @@ namespace LogicAnalyzer.Classes
         public int LastSample { get; set; }
         public int SampleCount { get { return Math.Abs(LastSample - FirstSample); } }
         public string RegionName { get; set; } = "";
-        public Color RegionColor { get; set; } = Color.FromArgb(128, 255,255,255);
+        public Color RegionColor { get; set; } = Color.FromArgb(64, 0, 120, 215);
 
         public class SampleRegionConverter : JsonConverter
         {

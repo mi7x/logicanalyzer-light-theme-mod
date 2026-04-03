@@ -50,18 +50,36 @@ namespace LogicAnalyzer.Dialogs
         public CaptureDialog()
         {
             InitializeComponent();
+            Focusable = true;
             btnAccept.Click += btnAccept_Click;
             btnCancel.Click += btnCancel_Click;
             btnReset.Click += btnReset_Click;
             rbTriggerTypeEdge.IsCheckedChanged += rbTriggerTypeEdge_CheckedChanged;
             nudFrequency.ValueChanged += NudFrequency_ValueChanged;
             ckBlast.IsCheckedChanged += ckBlast_CheckedChanged;
-            
+
+            // Window-level hotkeys via HotKeyManager (calls RaiseClick on Button)
+            HotKeyManager.SetHotKey(btnAccept, new KeyGesture(Key.F8));
+            // Note: Escape is NOT registered as HotKey — it's handled via AddHandler below
+            // to avoid double-close with Window's built-in Esc behavior
+            HotKeyManager.SetHotKey(btnReset, new KeyGesture(Key.F12));
+
+            // Escape via AddHandler (tunnel) to ensure single close
+            AddHandler(InputElement.KeyDownEvent, (sender, e) =>
+            {
+                if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
+                {
+                    btnCancel_Click(this, EventArgs.Empty);
+                    e.Handled = true;
+                }
+            }, RoutingStrategies.Tunnel, handledEventsToo: true);
+
+            // Ensure window always has keyboard focus for hotkeys to work
+            Opened += (_, _) => Focus();
         }
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
-            base.OnKeyDown(e);
 
             if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
             {
@@ -244,7 +262,7 @@ namespace LogicAnalyzer.Dialogs
 
             Border brdSel = new Border();
             brdSel.BorderThickness = new Thickness(1);
-            brdSel.BorderBrush = GraphicObjectsCache.GetBrush(Colors.White);
+            brdSel.BorderBrush = GraphicObjectsCache.GetBrush(Colors.Black);
             brdSel.Margin = new Thickness(0);
             brdSel.Padding = new Thickness(0);
             brdSel.CornerRadius = new CornerRadius(0);
@@ -341,6 +359,32 @@ namespace LogicAnalyzer.Dialogs
             if (nudPostSamples.Value > limits.MaxPostSamples)
                 nudPostSamples.Value = limits.MaxPostSamples;
             
+            UpdateLimitsDisplay();
+        }
+
+        private void UpdateLimitsDisplay()
+        {
+            var info = driver.GetDeviceInfo();
+            var modeLimits = info.ModeLimits;
+
+            if (modeLimits.Length >= 1)
+            {
+                lblLimitsPre0.Text = $"{modeLimits[0].MinPreSamples:#,##0} – {modeLimits[0].MaxPreSamples:#,##0}";
+                lblLimitsPost0.Text = $"{modeLimits[0].MinPostSamples:#,##0} – {modeLimits[0].MaxPostSamples:#,##0}";
+                lblLimitsTotal0.Text = $"{modeLimits[0].MaxTotalSamples:#,##0}";
+            }
+            if (modeLimits.Length >= 2)
+            {
+                lblLimitsPre1.Text = $"{modeLimits[1].MinPreSamples:#,##0} – {modeLimits[1].MaxPreSamples:#,##0}";
+                lblLimitsPost1.Text = $"{modeLimits[1].MinPostSamples:#,##0} – {modeLimits[1].MaxPostSamples:#,##0}";
+                lblLimitsTotal1.Text = $"{modeLimits[1].MaxTotalSamples:#,##0}";
+            }
+            if (modeLimits.Length >= 3)
+            {
+                lblLimitsPre2.Text = $"{modeLimits[2].MinPreSamples:#,##0} – {modeLimits[2].MaxPreSamples:#,##0}";
+                lblLimitsPost2.Text = $"{modeLimits[2].MinPostSamples:#,##0} – {modeLimits[2].MaxPostSamples:#,##0}";
+                lblLimitsTotal2.Text = $"{modeLimits[2].MaxTotalSamples:#,##0}";
+            }
         }
 
         private void LoadSettings(AnalyzerDriverType DriverType)

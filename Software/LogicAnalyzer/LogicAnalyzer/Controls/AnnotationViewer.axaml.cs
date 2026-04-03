@@ -258,7 +258,7 @@ namespace LogicAnalyzer.Controls
 
                     context.DrawEllipse(GraphicObjectsCache.GetBrush(GroupColor), GraphicObjectsCache.GetPen(Colors.Black, 1), new Point(rectName.X + 8, rectName.Y + rectName.Height / 2), 8, 8);
 
-                    var text = new FormattedText(annotation.AnnotationName, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 12, Brushes.White);
+                    var text = new FormattedText(annotation.AnnotationName, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 12, Brushes.Black);
 
                     rectName = new Rect(rectName.X + 17, rectName.Y, rectName.Width - 17, rectName.Height);
 

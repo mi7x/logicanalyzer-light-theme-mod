@@ -99,7 +99,7 @@ namespace LogicAnalyzer.Controls
             //base.Render(context);
             var bounds = new Avalonia.Rect(0, 0, this.Bounds.Width, this.Bounds.Height);
 
-            context.FillRectangle(GraphicObjectsCache.GetBrush(Color.Parse("#222222")), bounds);
+            context.FillRectangle(GraphicObjectsCache.GetBrush(Color.Parse("#F0F0F0")), bounds);
 
             if (sampleCount == 0 || bmp == null)
                 return;
@@ -111,7 +111,7 @@ namespace LogicAnalyzer.Controls
             float pos = viewPosition * ratio;
 
             Rect rcVisible = new Rect(FirstSample * ratio, 0, VisibleSamples * ratio, bounds.Height);
-            context.FillRectangle(GraphicObjectsCache.GetBrush(Color.FromArgb(32, 255, 255, 255)), rcVisible);
+            context.FillRectangle(GraphicObjectsCache.GetBrush(Color.FromArgb(32, 0, 0, 0)), rcVisible);
 
             /*
             context.DrawLine(GraphicObjectsCache.GetPen(Colors.White, 1, DashStyle.Dash), new Avalonia.Point(pos, 0), new Avalonia.Point(pos, 143));

@@ -8,7 +8,7 @@
           MinHeight="260" MaxHeight="300"
           Width="375" Height="300"
           Title="Multidevice connection" Icon="/Assets/Ico40.ico"
-          Background="#383838" CanResize="False" WindowStartupLocation="CenterOwner">
+          CanResize="False" WindowStartupLocation="CenterOwner">
   <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch" Margin="10">
       <TextBlock VerticalAlignment="Center" Margin="0,0,37,0">Master:</TextBlock>

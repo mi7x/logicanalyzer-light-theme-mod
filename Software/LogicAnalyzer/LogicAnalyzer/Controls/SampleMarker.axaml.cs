@@ -237,7 +237,7 @@ namespace LogicAnalyzer.Controls
                     int first = selectedSamples.Start;
                     double start = (first - FirstSample) * sampleWidth;
                     double end = sampleWidth * selectedSamples.SampleCount;
-                    context.FillRectangle(GraphicObjectsCache.GetBrush(Color.FromArgb(128, 255, 255, 255)), new Rect(start, 0, end, this.Bounds.Height));
+                    context.FillRectangle(GraphicObjectsCache.GetBrush(Color.FromArgb(128, 0, 0, 0)), new Rect(start, 0, end, this.Bounds.Height));
 
                 }
 
@@ -252,7 +252,7 @@ namespace LogicAnalyzer.Controls
 
                         if (!string.IsNullOrWhiteSpace(region.RegionName))
                         {
-                            FormattedText text = new FormattedText(region.RegionName, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Typeface.Default, 12, GraphicObjectsCache.GetBrush(Colors.White));
+                            FormattedText text = new FormattedText(region.RegionName, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Typeface.Default, 12, GraphicObjectsCache.GetBrush(Colors.Black));
                             context.DrawText(text, new Point(start + (end / 2) - (text.Width / 2), 5));
                         }
                     }

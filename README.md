@@ -1,3 +1,50 @@
+# LogicAnalyzer — Light Theme Mod
+
+A modified fork of [gusmanb/logicanalyzer](https://github.com/gusmanb/logicanalyzer), the open-source logic analyzer software for the RP2040/RP2350-based LogicAnalyzer hardware.
+
+This fork adds **light theme**, **keyboard shortcuts**, **auto-reconnect**, and various **Linux/X11 usability improvements** to the desktop GUI application.
+
+## Changes from upstream
+
+| Feature | Description |
+|---------|-------------|
+| **Light theme** | Full conversion from dark to light theme — FluentTheme Light, adjusted signal/channel colors, removed hardcoded dark backgrounds from all dialogs |
+| **Keyboard shortcuts** | MainWindow: F5 (Repeat), F8 (Capture), Esc (Abort), Ctrl+Q (Quit). CaptureDialog: F8 (Accept), Esc (Cancel), F12 (Reset) |
+| **Message dialogs** | Custom message dialog replacing MsBox.Avalonia — Esc to dismiss, Enter to confirm, proper keyboard focus on X11 |
+| **Auto-reconnect** | Remembers the last connected serial device and auto-connects on startup |
+| **Focus recovery** | Workaround for X11 not restoring keyboard focus after modal dialogs close |
+| **Sample limits info** | Dynamic sample limits panel in Capture Settings showing actual device limits for all channel modes |
+| **Debug logging** | Console.WriteLine diagnostics for keyboard events, focus, auto-reconnect (visible when launched from terminal) |
+
+For detailed change instructions (to reapply these modifications to a future upstream version), see [Software/LogicAnalyzer/LogicAnalyzer/changes_manual.md](Software/LogicAnalyzer/LogicAnalyzer/changes_manual.md).
+
+## Building
+
+```bash
+cd Software/LogicAnalyzer/LogicAnalyzer
+dotnet publish -c Release -r linux-x64 --self-contained true
+```
+
+Output: `bin/Release/net8.0/linux-x64/publish/`
+
+### Requirements
+
+- .NET 8.0 SDK
+- Avalonia UI 11.2.3 (restored via NuGet)
+- Python 3 (for Sigrok protocol decoders)
+
+## Credits
+
+- **Original project**: [gusmanb/logicanalyzer](https://github.com/gusmanb/logicanalyzer) by Agustín Giménez Bernad
+- **This fork**: UI modifications by mi7x
+
+## License
+
+This project is licensed under the **GNU General Public License v3.0** — same as the original project. See [LICENSE](LICENSE) for details.
+
+
+
+
 # LogicAnalyzer
 
 ## About the project

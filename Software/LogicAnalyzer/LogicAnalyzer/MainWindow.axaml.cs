@@ -105,7 +105,19 @@ namespace LogicAnalyzer
             mnuNetSettings.Click += MnuNetSettings_Click;
             mnuDocs.Click += MnuDocs_Click;
             mnuAbout.Click += MnuAbout_Click;
+
+            // Ctrl+Arrow, F5/F8 navigation (handledEventsToo for controls that consume keys)
             AddHandler(InputElement.KeyDownEvent, MainWindow_KeyDown, handledEventsToo: true);
+
+            // Re-acquire logical focus when window is reactivated
+            Activated += (_, _) => Dispatcher.UIThread.Post(() =>
+            {
+                var fe = FocusManager?.GetFocusedElement();
+                Console.WriteLine($"[FOCUS on Activated] FocusedElement={fe?.GetType().Name ?? "null"} IsActive={IsActive}");
+                EnsureFocus();
+                var fe2 = FocusManager?.GetFocusedElement();
+                Console.WriteLine($"[FOCUS after EnsureFocus()] FocusedElement={fe2?.GetType().Name ?? "null"}");
+            }, DispatcherPriority.Background);
 
             tmrPower = new Timer((o) =>
             {
@@ -145,6 +157,7 @@ namespace LogicAnalyzer
              Task.Run(() => LoadKnownDevices());
 
             RefreshPorts();
+
             try
             {
                 decoderProvider = new SigrokProvider();
@@ -155,6 +168,35 @@ namespace LogicAnalyzer
             {
                 _ = this.ShowError("Error loading decoders.", "Cannot load Sigrok decoders. Make sure Python is installed on your computer. If, despite being installed, you still have problems, you can specify the path to the Python library in \"python.cfg\".");
             }
+        }
+
+        private void EnsureFocus()
+        {
+            if (FocusManager?.GetFocusedElement() == null)
+                btnOpenClose.Focus();
+        }
+
+        /// <summary>
+        /// Call after any ShowDialog returns to restore keyboard focus on X11.
+        /// The WM may not send activation events after modal dialog close.
+        /// </summary>
+        private void RestoreFocusAfterDialog()
+        {
+            Console.WriteLine($"[RestoreFocusAfterDialog] called, IsActive={IsActive}");
+            // Deferred: give the WM time to process the dialog close
+            Dispatcher.UIThread.Post(() =>
+            {
+                Console.WriteLine($"[RestoreFocusAfterDialog] deferred: IsActive={IsActive} FocusedElement={FocusManager?.GetFocusedElement()?.GetType().Name ?? "null"}");
+                Activate();
+                EnsureFocus();
+                Console.WriteLine($"[RestoreFocusAfterDialog] after fix: IsActive={IsActive} FocusedElement={FocusManager?.GetFocusedElement()?.GetType().Name ?? "null"}");
+            }, DispatcherPriority.Background);
+        }
+
+        protected override void OnOpened(EventArgs e)
+        {
+            base.OnOpened(e);
+            TryAutoReconnect();
         }
 
         private async void LblForget_PointerPressed(object? sender, PointerPressedEventArgs e)
@@ -173,6 +215,88 @@ namespace LogicAnalyzer
                     if (driver != null)
                         btnOpenClose_Click(sender, e);
                 }
+            }
+        }
+
+        private void SaveLastDevice(PortItem? port)
+        {
+            if (port == null)
+                return;
+
+            // Only save for serial port devices (not Network or Multidevice)
+            if (port.Port == "Network" || port.Port == "Multidevice")
+                return;
+
+            // For Autodetect or direct serial, save the serial number if available
+            string? serialNumber = port.SerialNumber;
+
+            if (port.Port == "Autodetect")
+            {
+                // For autodetect, look up serial number from detected devices
+                var detected = DeviceDetector.Detect();
+                if (detected.Length == 1)
+                    serialNumber = detected[0].SerialNumber;
+            }
+
+            if (!string.IsNullOrEmpty(serialNumber))
+            {
+                AppSettingsManager.PersistSettings("lastDevice.json", serialNumber);
+                Console.WriteLine($"[AutoReconnect] Saved last device: {serialNumber}");
+            }
+        }
+
+        private async void TryAutoReconnect()
+        {
+            Console.WriteLine("[AutoReconnect] TryAutoReconnect called");
+            try
+            {
+                var lastSerial = AppSettingsManager.GetSettings<string>("lastDevice.json");
+                Console.WriteLine($"[AutoReconnect] Read lastDevice.json: '{lastSerial}'");                if (string.IsNullOrEmpty(lastSerial))
+                {
+                    Console.WriteLine("[AutoReconnect] No last device saved, skipping");
+                    return;
+                }
+
+                Console.WriteLine($"[AutoReconnect] Looking for last device with serial: {lastSerial}");
+
+                var detected = DeviceDetector.Detect();
+                Console.WriteLine($"[AutoReconnect] Detected {detected.Length} device(s): {string.Join(", ", detected.Select(d => $"{d.PortName} ({d.SerialNumber})"))}");
+
+                var match = detected.FirstOrDefault(d => d.SerialNumber == lastSerial);
+
+                if (match == null)
+                {
+                    Console.WriteLine("[AutoReconnect] Last device not found among detected devices");
+                    return;
+                }
+
+                Console.WriteLine($"[AutoReconnect] Found last device on {match.PortName}, connecting...");
+
+                driver = await BeginSerial(match.PortName);
+
+                if (driver != null)
+                {
+                    driver.CaptureCompleted += Driver_CaptureCompleted;
+                    lblBootloader.IsVisible = true;
+                    lblInfo.IsVisible = true;
+                    lblConnectedDevice.Text = driver.DeviceVersion;
+                    ddPorts.IsEnabled = false;
+                    btnRefresh.IsEnabled = false;
+                    btnOpenClose.Content = "Close device";
+                    btnCapture.IsEnabled = true;
+                    btnRepeat.IsEnabled = true;
+                    mnuSettings.IsEnabled = driver.DriverType == AnalyzerDriverType.Serial && (driver.DeviceVersion?.Contains("WIFI") ?? false);
+                    tmrPower.Change(30000, Timeout.Infinite);
+                    Console.WriteLine($"[AutoReconnect] Successfully connected to: {driver.DeviceVersion}");
+                }
+                else
+                {
+                    Console.WriteLine("[AutoReconnect] Connection attempt returned null driver");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[AutoReconnect] Failed: {ex.Message}");
             }
         }
 
@@ -222,6 +346,7 @@ namespace LogicAnalyzer
                 var dlg = new AnalyzerInfoDialog();
                 dlg.Initialize(driver);
                 await dlg.ShowDialog(this);
+                RestoreFocusAfterDialog();
 
                 if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) || RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
                     e.Pointer.Capture(null);
@@ -401,6 +526,7 @@ namespace LogicAnalyzer
                 picker.PickerColor = AnalyzerColors.GetColor(chan.ChannelNumber);
 
             var color = await picker.ShowDialog<Color?>(this);
+            RestoreFocusAfterDialog();
 
             if (color == null)
                 return;
@@ -415,6 +541,7 @@ namespace LogicAnalyzer
         {
             var aboutDialog = new AboutDialog();
             await aboutDialog.ShowDialog(this);
+            RestoreFocusAfterDialog();
         }
 
         private async void MnuDocs_Click(object? sender, RoutedEventArgs e)
@@ -460,6 +587,39 @@ namespace LogicAnalyzer
 
         private void MainWindow_KeyDown(object? sender, Avalonia.Input.KeyEventArgs e)
         {
+            Console.WriteLine($"[KeyDown] Key={e.Key} Mod={e.KeyModifiers} Source={e.Source?.GetType().Name} Focused={FocusManager?.GetFocusedElement()?.GetType().Name ?? "null"}");
+            // F5/F8 hotkeys
+            if (e.KeyModifiers == Avalonia.Input.KeyModifiers.None)
+            {
+                if (e.Key == Key.F5 && btnRepeat.IsEnabled)
+                {
+                    btnRepeat_Click(btnRepeat, new RoutedEventArgs());
+                    e.Handled = true;
+                    return;
+                }
+                if (e.Key == Key.F8 && btnCapture.IsEnabled)
+                {
+                    btnCapture_Click(btnCapture, new RoutedEventArgs());
+                    e.Handled = true;
+                    return;
+                }
+                if (e.Key == Key.Escape && btnAbort.IsEnabled)
+                {
+                    btnAbort_Click(btnAbort, new RoutedEventArgs());
+                    e.Handled = true;
+                    return;
+                }
+            }
+
+            // Ctrl+Q quit
+            if (e.KeyModifiers == Avalonia.Input.KeyModifiers.Control && e.Key == Key.Q)
+            {
+                Close();
+                e.Handled = true;
+                return;
+            }
+
+            // Ctrl/Shift+Arrow navigation
             if (e.KeyModifiers == Avalonia.Input.KeyModifiers.Control)
             {
                 switch (e.Key)
@@ -551,7 +711,10 @@ namespace LogicAnalyzer
             var dlg = new ShiftChannelsDialog();
             dlg.Initialize(channelViewer.Channels, session.TotalSamples - 1);
 
-            if (await dlg.ShowDialog<bool>(this))
+            var shiftResult = await dlg.ShowDialog<bool>(this);
+            RestoreFocusAfterDialog();
+
+            if (shiftResult)
             {
                 foreach (var channel in dlg.ShiftedChannels)
                 {
@@ -603,7 +766,10 @@ namespace LogicAnalyzer
             var drv = new EmulatedAnalyzerDriver(5);
             dlg.Initialize(drv);
 
-            if(await dlg.ShowDialog<bool>(this))
+            var newResult = await dlg.ShowDialog<bool>(this);
+            RestoreFocusAfterDialog();
+
+            if(newResult)
             {
                 var stn = dlg.SelectedSettings;
                 var channels = stn.CaptureChannels.Select(c => c.ChannelNumber).ToArray();
@@ -619,6 +785,7 @@ namespace LogicAnalyzer
                     stn.PreTriggerSamples + stn.PostTriggerSamples);
                 
                 var samples = await dlgCreate.ShowDialog<byte[][]?>(this);
+                RestoreFocusAfterDialog();
 
                 if (samples == null)
                     return;
@@ -681,6 +848,7 @@ namespace LogicAnalyzer
                 10);
 
             var samples = await dlgCreate.ShowDialog<byte[][]?>(this);
+            RestoreFocusAfterDialog();
 
             if (samples == null)
                 return;
@@ -916,6 +1084,7 @@ namespace LogicAnalyzer
             MeasureDialog dlg = new MeasureDialog();
             dlg.SetData(names, session.CaptureChannels.Select(c => c.Samples != null ? c.Samples.Skip(e.FirstSample).Take(e.SampleCount).ToArray() : new byte[0]), session.Frequency);
             await dlg.ShowDialog(this);
+            RestoreFocusAfterDialog();
 
         }
 
@@ -927,7 +1096,10 @@ namespace LogicAnalyzer
 
             var dlg = new NetworkSettingsDialog();
 
-            if (await dlg.ShowDialog<bool>(this))
+            var netResult = await dlg.ShowDialog<bool>(this);
+            RestoreFocusAfterDialog();
+
+            if (netResult)
             {
                 bool res = driver.SendNetworkConfig(dlg.AccessPoint, dlg.Password, dlg.Address, dlg.Port);
 
@@ -1022,6 +1194,7 @@ namespace LogicAnalyzer
 
                 LoadInfo();
                 GetPowerStatus();
+                EnsureFocus();
             });
         }
 
@@ -1073,6 +1246,7 @@ namespace LogicAnalyzer
                         driver.CaptureCompleted += Driver_CaptureCompleted;
                         lblBootloader.IsVisible = true;
                         lblInfo.IsVisible = true;
+                        SaveLastDevice(port);
                     }
                 }
                 catch(Exception ex)
@@ -1136,7 +1310,10 @@ namespace LogicAnalyzer
             {
                 MultiConnectDialog dlg = new MultiConnectDialog();
 
-                if (!await dlg.ShowDialog<bool>(this) || dlg.ConnectionStrings == null)
+                var multiResult = await dlg.ShowDialog<bool>(this);
+                RestoreFocusAfterDialog();
+
+                if (!multiResult || dlg.ConnectionStrings == null)
                     return null;
 
                 return new MultiAnalyzerDriver(dlg.ConnectionStrings);
@@ -1153,7 +1330,10 @@ namespace LogicAnalyzer
             try
             {
                 NetworkDialog dlg = new NetworkDialog();
-                if (!await dlg.ShowDialog<bool>(this))
+                var netDlgResult = await dlg.ShowDialog<bool>(this);
+                RestoreFocusAfterDialog();
+
+                if (!netDlgResult)
                     return null;
 
                 return new LogicAnalyzerDriver(dlg.Address + ":" + dlg.Port);
@@ -1202,6 +1382,7 @@ namespace LogicAnalyzer
                             var dlg = new MultiComposeDialog();
                             dlg.Devices = detected;
                             var result = await dlg.ShowDialog<bool?>(this);
+                            RestoreFocusAfterDialog();
 
                             if (result == true && dlg.ComposedDevice != null)
                             {
@@ -1337,7 +1518,13 @@ namespace LogicAnalyzer
             dialog.Initialize(driver);
 
             if (!await dialog.ShowDialog<bool>(this))
+            {
+                Console.WriteLine($"[FOCUS after dialog cancel] FocusedElement={FocusManager?.GetFocusedElement()?.GetType().Name ?? "null"} IsActive={IsActive}");
+                RestoreFocusAfterDialog();
                 return;
+            }
+            Console.WriteLine($"[FOCUS after dialog accept] FocusedElement={FocusManager?.GetFocusedElement()?.GetType().Name ?? "null"} IsActive={IsActive}");
+            RestoreFocusAfterDialog();
 
             session = dialog.SelectedSettings;
             //preserveSamples = false;

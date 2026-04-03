@@ -1,5 +1,6 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,8 +12,7 @@ using Newtonsoft.Json;
 using System.Text.Json;
 using static System.Environment;
 using LogicAnalyzer.Classes;
-using MsBox.Avalonia;
-using MsBox.Avalonia.Enums;
+using LogicAnalyzer.Dialogs;
 
 namespace LogicAnalyzer.Extensions
 {
@@ -62,28 +62,41 @@ namespace LogicAnalyzer.Extensions
             }
             */
         }
+        private static void RestoreOwnerFocus(Window owner)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                owner.Activate();
+                // Find and focus the first focusable button
+                if (owner.FocusManager?.GetFocusedElement() == null)
+                {
+                    owner.Focus();
+                }
+            }, DispatcherPriority.Background);
+        }
+
         public static async Task ShowError(this Window Window, string Title, string Text)
         {
-            var box = MessageBoxManager.GetMessageBoxStandard(Title, Text, icon: MsBox.Avalonia.Enums.Icon.Error);
-
-            await box.ShowAsync();
+            var dlg = MessageDialog.Create(Title, Text,
+                ("Okay   Esc", true, true));
+            await dlg.ShowDialog(Window);
+            RestoreOwnerFocus(Window);
         }
         public static async Task ShowInfo(this Window Window, string Title, string Text)
         {
-            var box = MessageBoxManager.GetMessageBoxStandard(Title, Text, icon: MsBox.Avalonia.Enums.Icon.Info);
-
-            await box.ShowAsync();
+            var dlg = MessageDialog.Create(Title, Text,
+                ("Okay   Esc", true, true));
+            await dlg.ShowDialog(Window);
+            RestoreOwnerFocus(Window);
         }
         public static async Task<bool> ShowConfirm(this Window Window, string Title, string Text)
         {
-            var box = MessageBoxManager.GetMessageBoxStandard(Title, Text, @enum: MsBox.Avalonia.Enums.ButtonEnum.YesNo, icon: MsBox.Avalonia.Enums.Icon.Warning);
-
-            var result = await box.ShowAsync();
-
-            if (result == ButtonResult.No)
-                return false;
-
-            return true;
+            var dlg = MessageDialog.Create(Title, Text,
+                ("Yes", true, false),
+                ("No   Esc", false, true));
+            await dlg.ShowDialog(Window);
+            RestoreOwnerFocus(Window);
+            return dlg.Result == "Yes";
         }
 
         public static void SaveSettings(this Window Window, IEnumerable<string> Properties)

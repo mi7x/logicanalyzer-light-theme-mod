@@ -7,7 +7,7 @@
         MaxWidth="450" MinWidth="450" Width="450" MaxHeight="380" MinHeight="380" Height="380"
         CanResize="False" WindowStartupLocation="CenterOwner"
         Title="Shift samples"
-        Background="#383838" Icon="/Assets/Ico40.ico">
+        Icon="/Assets/Ico40.ico">
   <Grid ColumnDefinitions="2*,*" RowDefinitions="6*,*">
     <ListBox Margin="10" Grid.RowSpan="2" Name="lstChannels" SelectionMode="Multiple,Toggle">  
       <ListBox.Styles>
@@ -18,7 +18,7 @@
           <Setter Property="Background" Value="Transparent"/>
           <Setter Property="ContentTemplate">
             <DataTemplate>
-              <Border Background="DimGray" CornerRadius="4" Padding="4">
+              <Border Background="#E0E0E0" CornerRadius="4" Padding="4">
                 <StackPanel Orientation="Horizontal">
                   <TextBlock Text="{Binding TextualChannelNumber}" Margin="5,0,10,0"/>
                   <TextBlock Text="{Binding ChannelName}"/>
@@ -31,7 +31,7 @@
           <Setter Property="Background" Value="Transparent" />
           <Setter Property="ContentTemplate">
             <DataTemplate>
-              <Border Background="#1e4f81" CornerRadius="4" Padding="4">
+              <Border Background="#CCE5FF" CornerRadius="4" Padding="4">
                 <StackPanel Orientation="Horizontal">
                   <TextBlock Text="{Binding TextualChannelNumber}" Margin="5,0,10,0"/>
                   <TextBlock Text="{Binding ChannelName}"/>

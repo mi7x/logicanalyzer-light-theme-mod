@@ -7,7 +7,7 @@
         MinWidth="300" MaxWidth="300" Width="300"
         MinHeight="150" MaxHeight="150" Height="150"
         x:Class="LogicAnalyzer.Dialogs.SelectedRegionDialog"
-        Background="#383838" Title="Region properties..."
+        Background="#F0F0F0" Title="Region properties..."
         Classes="tool_window" Icon="/Assets/Ico40.ico"
         CanResize="False" WindowStartupLocation="CenterOwner">
   <Panel>
