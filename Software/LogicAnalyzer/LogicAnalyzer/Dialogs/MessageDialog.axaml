@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="200"
+        MinWidth="300" MinHeight="140"
+        MaxWidth="600"
+        SizeToContent="WidthAndHeight"
+        Icon="/Assets/Ico40.ico"
+        x:Class="LogicAnalyzer.Dialogs.MessageDialog"
+        ShowInTaskbar="False" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Topmost="True"
+        Focusable="True">
+  <Grid RowDefinitions="*,Auto" Margin="20">
+    <TextBlock Name="txtMessage" Grid.Row="0" TextWrapping="Wrap" 
+               Margin="0,0,0,16" MaxWidth="540" />
+    <StackPanel Grid.Row="1" Orientation="Horizontal" 
+                HorizontalAlignment="Center" Spacing="12">
+      <!-- Buttons added dynamically -->
+    </StackPanel>
+  </Grid>
+</Window>
