@@ -4,6 +4,8 @@ A modified fork of [gusmanb/logicanalyzer](https://github.com/gusmanb/logicanaly
 
 This fork adds **light theme**, **keyboard shortcuts**, **auto-reconnect**, and various **Linux/X11 usability improvements** to the desktop GUI application.
 
+Mods made for Linux x64, debian / wayland. Not tested with other environments.
+
 ## Changes from upstream
 
 | Feature | Description |
